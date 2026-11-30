@@ -1,0 +1,94 @@
+/* Zibal Payment Gateway for LearnDash — front-end styles. */
+
+.ld-zibal-checkout {
+	margin: 1.5em 0;
+}
+
+/* Inside LearnDash's price box the checkout sits tight under the price. */
+.ld-course-status .ld-zibal-checkout,
+.ld-enrollment__pricing .ld-zibal-checkout {
+	margin: 0.8em 0 0;
+}
+
+.ld-zibal-price {
+	font-size: 1.25em;
+	font-weight: 700;
+	margin: 0 0 0.6em;
+}
+
+.ld-zibal-button {
+	display: inline-block;
+	padding: 0.7em 1.6em;
+	border: 0;
+	border-radius: 6px;
+	background: #e11d2e;
+	color: #fff;
+	font-size: 1em;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ld-zibal-button:hover,
+.ld-zibal-button:focus {
+	background: #c31120;
+	color: #fff;
+	text-decoration: none;
+}
+
+.ld-zibal-note {
+	margin: 0.6em 0;
+}
+
+.ld-zibal-options {
+	margin: 0 0 1em;
+}
+
+.ld-zibal-option {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.7em 0.9em;
+	margin-bottom: 0.5em;
+	border: 1px solid #ccd0d4;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.ld-zibal-option:hover {
+	border-color: #e11d2e;
+}
+
+.ld-zibal-option input[type="radio"] {
+	margin: 0;
+	flex-shrink: 0;
+}
+
+.ld-zibal-option-label {
+	flex: 1;
+}
+
+.ld-zibal-option-price {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ld-zibal-notice {
+	margin: 1em 0;
+	padding: 0.9em 1.2em;
+	border-radius: 6px;
+	border: 1px solid;
+}
+
+.ld-zibal-notice-success {
+	background: #edf7ed;
+	border-color: #46b450;
+	color: #1e4d1e;
+}
+
+.ld-zibal-notice-error {
+	background: #fbeaea;
+	border-color: #dc3232;
+	color: #7a1f1f;
+}
