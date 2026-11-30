@@ -58,6 +58,24 @@ class LD_Zibal_Settings {
 			'cancel_url'     => '',
 			'debug_log'      => 0,
 			'native_gateway' => 0,
+			'sms_enabled' => 0,
+			'sms_api_key' => '',
+			'sms_sender' => '',
+			'sms_mode' => 'pattern',
+			'sms_message' => 'سلام {name}، ثبت نام شما در دوره {course} انجام شد. گزینه: {option}',
+			'sms_pattern_code' => '',
+			'sms_pattern_params' => '{"name":"{name}","course":"{course}","option":"{option}"}',
+            'sms_admin_enabled' => 0,
+            'sms_admin_phones' => '',
+            'sms_admin_mode' => 'pattern',
+            'sms_admin_message' => 'دانشجوی {name} در دوره {course} ثبت‌نام کرد. سفارش: {order_id} | گزینه: {option}',
+            'sms_admin_pattern_code' => '',
+            'sms_admin_pattern_params' => '{"name":"{name}","course":"{course}","order_id":"{order_id}","option":"{option}"}',
+            'sms_manual_enabled' => 0,
+            'sms_manual_mode' => 'pattern',
+            'sms_manual_message' => 'سلام {name}، سفارش {order_id} برای دوره {course} ثبت شد. گزینه: {option}',
+            'sms_manual_pattern_code' => '',
+            'sms_manual_pattern_params' => '{"name":"{name}","course":"{course}","order_id":"{order_id}","option":"{option}"}',
 		);
 	}
 
@@ -187,6 +205,24 @@ class LD_Zibal_Settings {
 			'cancel_url'     => isset( $input['cancel_url'] ) ? esc_url_raw( $input['cancel_url'] ) : '',
 			'debug_log'      => ! empty( $input['debug_log'] ) ? 1 : 0,
 			'native_gateway' => ! empty( $input['native_gateway'] ) ? 1 : 0,
+			'sms_enabled' => ! empty( $input['sms_enabled'] ) ? 1 : 0,
+			'sms_api_key' => ! empty( $input['sms_api_key'] ) ? sanitize_text_field( wp_unslash( $input['sms_api_key'] ) ) : (string) self::get( 'sms_api_key' ),
+			'sms_sender' => isset( $input['sms_sender'] ) ? sanitize_text_field( wp_unslash( $input['sms_sender'] ) ) : '',
+			'sms_mode' => isset( $input['sms_mode'] ) && 'plain' === $input['sms_mode'] ? 'plain' : 'pattern',
+			'sms_message' => isset( $input['sms_message'] ) ? sanitize_textarea_field( wp_unslash( $input['sms_message'] ) ) : '',
+			'sms_pattern_code' => isset( $input['sms_pattern_code'] ) ? sanitize_text_field( wp_unslash( $input['sms_pattern_code'] ) ) : '',
+			'sms_pattern_params' => isset( $input['sms_pattern_params'] ) ? sanitize_textarea_field( wp_unslash( $input['sms_pattern_params'] ) ) : '',
+            'sms_admin_enabled' => ! empty($input['sms_admin_enabled']) ? 1 : 0,
+            'sms_admin_phones' => isset($input['sms_admin_phones']) ? sanitize_textarea_field(wp_unslash($input['sms_admin_phones'])) : '',
+            'sms_admin_mode' => isset($input['sms_admin_mode']) && 'plain' === $input['sms_admin_mode'] ? 'plain' : 'pattern',
+            'sms_admin_message' => isset($input['sms_admin_message']) ? sanitize_textarea_field(wp_unslash($input['sms_admin_message'])) : '',
+            'sms_admin_pattern_code' => isset($input['sms_admin_pattern_code']) ? sanitize_text_field(wp_unslash($input['sms_admin_pattern_code'])) : '',
+            'sms_admin_pattern_params' => isset($input['sms_admin_pattern_params']) ? sanitize_textarea_field(wp_unslash($input['sms_admin_pattern_params'])) : '',
+            'sms_manual_enabled' => ! empty($input['sms_manual_enabled']) ? 1 : 0,
+            'sms_manual_mode' => isset($input['sms_manual_mode']) && 'plain' === $input['sms_manual_mode'] ? 'plain' : 'pattern',
+            'sms_manual_message' => isset($input['sms_manual_message']) ? sanitize_textarea_field(wp_unslash($input['sms_manual_message'])) : '',
+            'sms_manual_pattern_code' => isset($input['sms_manual_pattern_code']) ? sanitize_text_field(wp_unslash($input['sms_manual_pattern_code'])) : '',
+            'sms_manual_pattern_params' => isset($input['sms_manual_pattern_params']) ? sanitize_textarea_field(wp_unslash($input['sms_manual_pattern_params'])) : '',
 		);
 
 		self::$cache = $clean;
@@ -279,6 +315,49 @@ class LD_Zibal_Settings {
 							<p class="description"><?php esc_html_e( 'Experimental. LearnDash does not publicly document its gateway base class, so this registration is guarded and may simply not appear on some LearnDash versions. The shortcode checkout works with or without it. Test on staging first.', 'learndash-zibal-gateway' ); ?></p>
 						</td>
 					</tr>
+                    <tr><th scope="row">IPPANEL SMS after enrollment</th><td>
+                        <label><input type="checkbox" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_enabled]" value="1" <?php checked( $s['sms_enabled'], 1 ); ?> /> Send a message only after a confirmed NEW course/group enrollment</label>
+                        <p class="description">Disabled by default. Applies to completed manual orders and verified Zibal purchases. Does not send for existing enrollments.</p>
+                    </td></tr>
+                    <tr><th scope="row"><label for="ld-zibal-sms-key">IPPANEL API key</label></th><td>
+                        <input type="password" autocomplete="new-password" id="ld-zibal-sms-key" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_api_key]" value="" class="regular-text" />
+                        <p class="description"><?php echo ! empty( $s['sms_api_key'] ) ? esc_html__( 'An API key is saved. Leave blank to keep it.', 'learndash-zibal-gateway' ) : esc_html__( 'Enter IPPANEL Edge API key.', 'learndash-zibal-gateway' ); ?></p>
+                    </td></tr>
+                    <tr><th scope="row"><label for="ld-zibal-sms-sender">Sender number</label></th><td>
+                        <input type="text" id="ld-zibal-sms-sender" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_sender]" value="<?php echo esc_attr( $s['sms_sender'] ); ?>" class="regular-text" placeholder="+983000505" />
+                        <p class="description">Use your assigned IPPANEL sender in E.164 format.</p>
+                    </td></tr>
+                    <tr><th scope="row">SMS type</th><td>
+                        <label><input type="radio" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_mode]" value="pattern" <?php checked( $s['sms_mode'], 'pattern' ); ?> /> Approved pattern</label>
+                        <label style="margin-left:1em;"><input type="radio" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_mode]" value="plain" <?php checked( $s['sms_mode'], 'plain' ); ?> /> Ordinary text</label>
+                    </td></tr>
+                    <tr><th scope="row"><label for="ld-zibal-sms-msg">Ordinary SMS text</label></th><td>
+                        <textarea class="large-text" rows="3" id="ld-zibal-sms-msg" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_message]"><?php echo esc_textarea( $s['sms_message'] ); ?></textarea>
+                        <p class="description">Variables: {name}, {course}, {site}, {course_url}, {order_id}, {option}. Used only in ordinary-text mode.</p>
+                    </td></tr>
+                    <tr><th scope="row"><label for="ld-zibal-sms-pattern">IPPANEL pattern code</label></th><td>
+                        <input class="regular-text" id="ld-zibal-sms-pattern" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_pattern_code]" value="<?php echo esc_attr( $s['sms_pattern_code'] ); ?>" />
+                        <p class="description">Your approved pattern identifier from IPPANEL.</p>
+                    </td></tr>
+                    <tr><th scope="row"><label for="ld-zibal-sms-params">Pattern parameters (JSON)</label></th><td>
+                        <textarea class="large-text code" rows="4" id="ld-zibal-sms-params" name="<?php echo esc_attr( LD_ZIBAL_OPTION ); ?>[sms_pattern_params]"><?php echo esc_textarea( $s['sms_pattern_params'] ); ?></textarea>
+                        <p class="description">JSON keys must match approved IPPANEL pattern placeholders. Example: {"name":"{name}","course":"{course}"}. Pattern variables support the same placeholders as ordinary text, including {option} (با پشتیبانی آنلاین or بدون پشتیبانی).</p>
+                    </td></tr>
+
+                <tr><th colspan="2"><h2>Administrator enrollment SMS</h2></th></tr>
+                <tr><th scope="row">Enable admin notification</th><td><label><input type="checkbox" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_enabled]" value="1" <?php checked($s['sms_admin_enabled'],1); ?> /> Send SMS when a NEW enrollment succeeds</label></td></tr>
+                <tr><th scope="row">Administrator mobile numbers</th><td><textarea class="large-text" rows="2" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_phones]"><?php echo esc_textarea($s['sms_admin_phones']); ?></textarea><p class="description">Iranian numbers separated by commas or lines. The SMS is sent to these explicitly configured numbers.</p></td></tr>
+                <tr><th scope="row">Admin SMS mode</th><td><label><input type="radio" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_mode]" value="pattern" <?php checked($s['sms_admin_mode'],'pattern'); ?> /> Approved pattern</label> <label><input type="radio" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_mode]" value="plain" <?php checked($s['sms_admin_mode'],'plain'); ?> /> Ordinary text</label></td></tr>
+                <tr><th scope="row">Admin message text</th><td><textarea class="large-text" rows="3" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_message]"><?php echo esc_textarea($s['sms_admin_message']); ?></textarea></td></tr>
+                <tr><th scope="row">Admin pattern code</th><td><input class="regular-text" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_pattern_code]" value="<?php echo esc_attr($s['sms_admin_pattern_code']); ?>"></td></tr>
+                <tr><th scope="row">Admin pattern parameters (JSON)</th><td><textarea class="large-text code" rows="3" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_admin_pattern_params]"><?php echo esc_textarea($s['sms_admin_pattern_params']); ?></textarea></td></tr>
+                <tr><th colspan="2"><h2>Manual order SMS</h2></th></tr>
+                <tr><th scope="row">Enable manual order SMS</th><td><label><input type="checkbox" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_manual_enabled]" value="1" <?php checked($s['sms_manual_enabled'],1); ?> /> Allow sending the manual order notification when an administrator ticks the checkbox on Add Order</label></td></tr>
+                <tr><th scope="row">Manual order SMS mode</th><td><label><input type="radio" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_manual_mode]" value="pattern" <?php checked($s['sms_manual_mode'],'pattern'); ?> /> Approved pattern</label> <label><input type="radio" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_manual_mode]" value="plain" <?php checked($s['sms_manual_mode'],'plain'); ?> /> Ordinary text</label></td></tr>
+                <tr><th scope="row">Manual order message text</th><td><textarea class="large-text" rows="3" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_manual_message]"><?php echo esc_textarea($s['sms_manual_message']); ?></textarea></td></tr>
+                <tr><th scope="row">Manual order pattern code</th><td><input class="regular-text" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_manual_pattern_code]" value="<?php echo esc_attr($s['sms_manual_pattern_code']); ?>"></td></tr>
+                <tr><th scope="row">Manual order pattern parameters (JSON)</th><td><textarea class="large-text code" rows="3" name="<?php echo esc_attr(LD_ZIBAL_OPTION); ?>[sms_manual_pattern_params]"><?php echo esc_textarea($s['sms_manual_pattern_params']); ?></textarea></td></tr>
+                <tr><th colspan="2"><p>SMS placeholders: {name}, {course}, {site}, {course_url}, {order_id}, {option}. The option is با پشتیبانی آنلاین or بدون پشتیبانی. Pattern keys must match your approved IPPANEL template. Review message attempts under LearnDash LMS &gt; SMS Reports.</p></th></tr>
 				</table>
 
 				<h2><?php esc_html_e( 'How to use', 'learndash-zibal-gateway' ); ?></h2>
@@ -303,3 +382,5 @@ class LD_Zibal_Settings {
 		<?php
 	}
 }
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

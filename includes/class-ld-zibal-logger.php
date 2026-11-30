@@ -32,7 +32,7 @@ class LD_Zibal_Logger {
 
 		$context = self::scrub( $context );
 
-		$line = '[' . current_time( 'mysql' ) . '] ' . $message;
+		$line = '[' . ld_zibal_jalali_date( current_datetime()->getTimestamp(), true ) . '] ' . $message;
 		if ( ! empty( $context ) ) {
 			$line .= ' ' . wp_json_encode( $context );
 		}
@@ -86,3 +86,5 @@ class LD_Zibal_Logger {
 		return $data;
 	}
 }
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

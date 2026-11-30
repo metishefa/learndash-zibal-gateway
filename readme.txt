@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: sfwd-lms
-Stable tag: 1.4.1
+Stable tag: 1.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,3 +91,5 @@ LearnDash LMS > Zibal Payments. Records are kept when the plugin is deleted; del
 
 = 1.0.0 =
 * Initial release: shortcode checkout, Zibal request/verify flow, automatic enrollment, payment records, test mode.
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

@@ -165,7 +165,7 @@ class LD_Zibal_Payments {
 			array(
 				'post_type'   => LD_ZIBAL_PAYMENT_CPT,
 				'post_status' => 'publish',
-				'post_title'  => isset( $args['order_id'] ) ? sanitize_text_field( $args['order_id'] ) : '',
+				'post_title'  => '',
 				'post_author' => isset( $args['author_id'] ) ? (int) $args['author_id'] : 0,
 			),
 			true
@@ -179,12 +179,15 @@ class LD_Zibal_Payments {
 		self::update_meta( $post_id, 'product_id', (int) $args['product_id'] );
 		self::update_meta( $post_id, 'product_type', $args['product_type'] );
 		self::update_meta( $post_id, 'amount_rial', (int) $args['amount_rial'] );
-		self::update_meta( $post_id, 'order_id', (string) $args['order_id'] );
+		self::update_meta( $post_id, 'order_id', (string) $post_id );
 		self::update_meta( $post_id, 'option', isset( $args['option'] ) ? sanitize_key( $args['option'] ) : '' );
 		self::update_meta( $post_id, 'status', $args['status'] );
 		self::update_meta( $post_id, 'test_mode', 0 );
 		self::update_meta( $post_id, 'enrolled', 0 );
 		self::update_meta( $post_id, 'manual', 1 );
+
+		// Manual orders use the standard WordPress post ID as their order number.
+		wp_update_post( array( 'ID' => $post_id, 'post_title' => (string) $post_id ) );
 
 		$note = __( 'Order created manually by an administrator (no gateway payment).', 'learndash-zibal-gateway' );
 		if ( ! empty( $args['option'] ) ) {
@@ -439,3 +442,5 @@ class LD_Zibal_Payments {
 		}
 	}
 }
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

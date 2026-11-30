@@ -62,19 +62,329 @@ class LD_Zibal_Checkout {
 	 * checkout is rendered).
 	 */
 	public function register_assets() {
-		wp_register_style(
-			'ld-zibal-frontend',
-			LD_ZIBAL_URL . 'assets/css/frontend.css',
-			array(),
-			LD_ZIBAL_VERSION
-		);
-		wp_register_script(
-			'ld-zibal-frontend',
-			LD_ZIBAL_URL . 'assets/js/frontend.js',
-			array(),
-			LD_ZIBAL_VERSION,
-			true
-		);
+		// The live site currently serves the CSS/JS asset URLs as HTTP 404.
+		// Emit the assets directly in the HTML so guest checkout continues to
+		// work even when static assets are blocked/missing on the host.
+		if ( ! is_admin() && LD_Zibal_Settings::is_enabled() && LD_Zibal_Settings::is_configured() ) {
+			add_action( 'wp_head', array( $this, 'print_inline_css' ), 99 );
+			add_action( 'wp_footer', array( $this, 'print_inline_js' ), 99 );
+		}
+	}
+
+	/** Inline frontend styles: no publicly accessible asset file required. */
+	public function print_inline_css() {
+		$css = <<<'LDZ_INLINE_CSS'
+/* Zibal Payment Gateway for LearnDash — front-end styles. */
+
+.ld-zibal-checkout {
+	margin: 1.5em 0;
+}
+
+/* Inside LearnDash's price box the checkout sits tight under the price. */
+.ld-course-status .ld-zibal-checkout,
+.ld-enrollment__pricing .ld-zibal-checkout {
+	margin: 0.8em 0 0;
+}
+
+.ld-zibal-price {
+	font-size: 1.25em;
+	font-weight: 700;
+	margin: 0 0 0.6em;
+}
+
+.ld-zibal-button {
+	display: inline-block;
+	padding: 0.7em 1.6em;
+	border: 0;
+	border-radius: 6px;
+	background: #e11d2e;
+	color: #fff;
+	font-size: 1em;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ld-zibal-button:hover,
+.ld-zibal-button:focus {
+	background: #c31120;
+	color: #fff;
+	text-decoration: none;
+}
+
+.ld-zibal-note {
+	margin: 0.6em 0;
+}
+
+.ld-zibal-options {
+	margin: 0 0 1em;
+}
+
+.ld-zibal-option {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.7em 0.9em;
+	margin-bottom: 0.5em;
+	border: 1px solid #ccd0d4;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.ld-zibal-option:hover {
+	border-color: #e11d2e;
+}
+
+.ld-zibal-option input[type="radio"] {
+	margin: 0;
+	flex-shrink: 0;
+}
+
+.ld-zibal-option-label {
+	flex: 1;
+}
+
+.ld-zibal-option-price {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.ld-zibal-notice {
+	margin: 1em 0;
+	padding: 0.9em 1.2em;
+	border-radius: 6px;
+	border: 1px solid;
+}
+
+.ld-zibal-notice-success {
+	background: #edf7ed;
+	border-color: #46b450;
+	color: #1e4d1e;
+}
+
+.ld-zibal-notice-error {
+	background: #fbeaea;
+	border-color: #dc3232;
+	color: #7a1f1f;
+}
+
+/* Guest account actions, shown beside the course prices. */
+.ld-zibal-auth-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65em;
+	align-items: center;
+}
+.ld-zibal-button--secondary {
+	background: transparent;
+	color: #c31120;
+	border: 1px solid currentColor;
+}
+.ld-zibal-button--secondary:hover,
+.ld-zibal-button--secondary:focus {
+	background: #fff0f1;
+	color: #a3101b;
+}
+/* Only the redundant LearnDash Closed status message is hidden by JS. */
+.ld-zibal-closed-status-hidden { display: none !important; }
+
+/* Guest course sidebar replaces default LearnDash sales/status UI. */
+.ld-enrollment .ld-zibal-tab-bar { display:block; width:100%; padding:1em; box-sizing:border-box; }
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-checkout { margin:0; }
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-button { text-align:center; }
+
+/* v1.6.1: guest-only replacement inside LearnDash Modern sales sidebar.
+ * The class is added only after JS has moved the complete Zibal panel.
+ * Never hide actual course lessons or tabs.
+ */
+.ld-enrollment.ld-zibal-enrollment-replaced > :not(.ld-zibal-tab-bar) {
+    display: none !important;
+}
+.ld-enrollment.ld-zibal-enrollment-replaced {
+    display: block !important;
+}
+.ld-enrollment.ld-zibal-enrollment-replaced > .ld-zibal-tab-bar {
+    display: block !important;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: clamp(16px, 3vw, 24px);
+    background: #fff;
+    border-radius: 12px;
+    direction: rtl;
+    text-align: right;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-checkout {
+    display: block !important;
+    width: 100%;
+    margin: 0 !important;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 18px;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-option-price {
+    margin-inline-start: auto;
+    font-weight: 750;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-note {
+    margin: 12px 0 16px;
+    line-height: 1.9;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px !important;
+    margin-top: 16px;
+    align-items: stretch;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:link,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:visited {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    border: 1px solid #c31120;
+    border-radius: 9px;
+    background: #e11d2e;
+    color: #fff;
+    text-decoration: none !important;
+    text-align: center;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    transition: background-color .18s ease, color .18s ease;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:link,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:visited {
+    color: #c31120;
+    background: #fff;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:hover,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:focus-visible {
+    color: #fff;
+    background: #ae1220;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:hover,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:focus-visible {
+    background: #fff0f1;
+    color: #ae1220;
+}
+@media (max-width: 380px) {
+    .ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions {
+        grid-template-columns: 1fr;
+    }
+}
+LDZ_INLINE_CSS;
+		echo '<style id="ld-zibal-frontend-inline-css">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bundled trusted CSS.
+	}
+
+	/** Inline frontend behavior: no publicly accessible asset file required. */
+	public function print_inline_js() {
+		$js = <<<'LDZ_INLINE_JS'
+/**
+ * LearnDash Modern course sidebar integration.
+ *
+ * Guests: preserve LearnDash content/access controls, but replace the visual
+ * sales/status area (.ld-enrollment) with the Zibal price/login/signup card.
+ * Signed-in visitors: keep the LearnDash markup and insert only our checkout.
+ */
+(function () {
+    'use strict';
+
+    function positionCheckout() {
+        var sidebar = document.querySelector( '.ld-enrollment' );
+        var guestCheckout = document.querySelector( '.ld-zibal-checkout--guest' );
+        var checkout = guestCheckout || document.querySelector( '.ld-zibal-checkout--auto' );
+
+        if ( ! checkout || ! sidebar ) {
+            return false;
+        }
+
+        if ( guestCheckout ) {
+            // Do not affect authenticated users, or LearnDash lessons/tabs.
+            var panel = sidebar.querySelector( '.ld-zibal-tab-bar' );
+            if ( ! panel ) {
+                panel = document.createElement( 'div' );
+                panel.className = 'ld-tab-bar ld-zibal-tab-bar';
+                panel.setAttribute( 'dir', 'rtl' );
+            }
+
+            // Move our actual checkout, including course variations and both
+            // account links; do not clone forms or create duplicate controls.
+            panel.appendChild( guestCheckout );
+            sidebar.appendChild( panel );
+            sidebar.classList.add( 'ld-zibal-enrollment-replaced' );
+            return true;
+        }
+
+        var pricing = sidebar.querySelector( '.ld-enrollment__pricing' );
+        if ( pricing ) {
+            pricing.appendChild( checkout );
+        } else if ( checkout.classList.contains( 'ld-zibal-checkout--closed' ) ) {
+            sidebar.appendChild( checkout );
+        }
+
+        if ( checkout.classList.contains( 'ld-zibal-checkout--closed' ) ) {
+            var selectors = '.ld-enrollment__status, .ld-enrollment__status-label, .ld-enrollment__message, .ld-enrollment__description';
+            Array.prototype.forEach.call( sidebar.querySelectorAll( selectors ), function ( el ) {
+                if ( el.contains( checkout ) || el.querySelector( 'a, button, form' ) ) {
+                    return;
+                }
+                var message = ( el.textContent || '' ).replace( /\s+/g, ' ' ).trim();
+                if ( [ 'بسته', 'این دوره در حال حاضر بسته است', 'بسته این دوره در حال حاضر بسته است', 'Closed', 'This course is currently closed' ].indexOf( message ) !== -1 ) {
+                    el.classList.add( 'ld-zibal-closed-status-hidden' );
+                }
+            } );
+        }
+        return true;
+    }
+
+    function initialize() {
+        if ( positionCheckout() ) {
+            return;
+        }
+        // Some LearnDash Modern templates render the sidebar asynchronously.
+        // Observe briefly and stop after successful placement.
+        var observer = new MutationObserver( function () {
+            if ( positionCheckout() ) {
+                observer.disconnect();
+                clearTimeout( stop );
+            }
+        } );
+        observer.observe( document.body, { childList: true, subtree: true } );
+        var stop = setTimeout( function () { observer.disconnect(); }, 5000 );
+    }
+
+    if ( 'loading' === document.readyState ) {
+        document.addEventListener( 'DOMContentLoaded', initialize );
+    } else {
+        initialize();
+    }
+}());
+LDZ_INLINE_JS;
+		echo '<script id="ld-zibal-frontend-inline-js">' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bundled trusted JavaScript.
 	}
 
 	/**
@@ -154,10 +464,11 @@ class LD_Zibal_Checkout {
 			return '';
 		}
 
-		wp_enqueue_style( 'ld-zibal-frontend' );
-		wp_enqueue_script( 'ld-zibal-frontend' );
 
 		$pricing = LD_Zibal_Enrollment::get_product_price( $product_id, $product_type );
+		if ( ! in_array( $pricing['type'], array( 'paynow', 'closed' ), true ) ) {
+			return '';
+		}
 		$price   = $pricing['price'];
 		$options = LD_Zibal_Options::get_option_prices( $product_id, $product_type );
 
@@ -179,7 +490,7 @@ class LD_Zibal_Checkout {
 			$text = (string) LD_Zibal_Settings::get( 'button_text' );
 		}
 
-		$html = '<div class="ld-zibal-checkout' . ( $auto ? ' ld-zibal-checkout--auto' : '' ) . '">';
+		$html = '<div class="ld-zibal-checkout' . ( $auto ? ' ld-zibal-checkout--auto' : '' ) . ( ! $user_id ? ' ld-zibal-checkout--guest' : '' ) . ( 'closed' === $pricing['type'] ? ' ld-zibal-checkout--closed' : '' ) . '">';
 
 		if ( ! $user_id ) {
 			if ( $options['variable'] ) {
@@ -187,11 +498,13 @@ class LD_Zibal_Checkout {
 			} else {
 				$html .= '<p class="ld-zibal-price">' . esc_html( LD_Zibal_Enrollment::format_price( $price ) ) . '</p>';
 			}
-			$html .= '<p class="ld-zibal-note">' . esc_html__( 'برای خرید این دوره، لطفاً وارد حساب کاربری خود شوید.', 'learndash-zibal-gateway' ) . '</p>';
-			if ( ! $in_infobar ) {
-				$login_url = wp_login_url( get_permalink( $product_id ) );
-				$html     .= '<a class="ld-zibal-button" href="' . esc_url( $login_url ) . '">' . esc_html__( 'ورود', 'learndash-zibal-gateway' ) . '</a>';
-			}
+			$html .= '<p class="ld-zibal-note">' . esc_html__( 'برای خرید این دوره، لطفاً وارد حساب کاربری خود شوید یا ثبت‌نام کنید.', 'learndash-zibal-gateway' ) . '</p>';
+			$login_url = wp_login_url( get_permalink( $product_id ) );
+			$signup_url = add_query_arg( 'redirect_to', get_permalink( $product_id ), wp_registration_url() );
+			$html .= '<div class="ld-zibal-auth-actions">';
+			$html .= '<a class="ld-zibal-button" href="' . esc_url( $login_url ) . '">' . esc_html__( 'ورود', 'learndash-zibal-gateway' ) . '</a>';
+			$html .= '<a class="ld-zibal-button ld-zibal-button--secondary" href="' . esc_url( $signup_url ) . '">' . esc_html__( 'ثبت‌نام', 'learndash-zibal-gateway' ) . '</a>';
+			$html .= '</div>';
 			$html .= '</div>';
 			return $html;
 		}
@@ -276,7 +589,7 @@ class LD_Zibal_Checkout {
 		}
 
 		$pricing = LD_Zibal_Enrollment::get_product_price( $course_id, $product_type );
-		if ( 'paynow' !== $pricing['type'] ) {
+		if ( ! in_array( $pricing['type'], array( 'paynow', 'closed' ), true ) ) {
 			return;
 		}
 		if ( $pricing['price'] <= 0 && ! LD_Zibal_Options::is_variable( $course_id, $product_type ) ) {
@@ -342,7 +655,7 @@ class LD_Zibal_Checkout {
 		}
 
 		$pricing = LD_Zibal_Enrollment::get_product_price( $product_id, $product_type );
-		if ( 'paynow' !== $pricing['type'] ) {
+		if ( ! in_array( $pricing['type'], array( 'paynow', 'closed' ), true ) ) {
 			return $content;
 		}
 		if ( $pricing['price'] <= 0 && ! LD_Zibal_Options::is_variable( $product_id, $product_type ) ) {
@@ -393,6 +706,14 @@ class LD_Zibal_Checkout {
 			$this->redirect_with_result( $product_url, 'error', 'gateway_disabled' );
 		}
 
+		if ( 'publish' !== get_post_status( $product_id ) ) {
+			$this->redirect_with_result( $product_url, 'error', 'invalid_product' );
+		}
+		$access_mode = LD_Zibal_Enrollment::get_product_price( $product_id, $product_type );
+		if ( ! in_array( $access_mode['type'], array( 'paynow', 'closed' ), true ) ) {
+			$this->redirect_with_result( $product_url, 'error', 'invalid_product' );
+		}
+
 		if ( LD_Zibal_Enrollment::user_is_enrolled( $user_id, $product_id, $product_type ) ) {
 			$this->redirect_with_result( $product_url, 'success', 'already_enrolled' );
 		}
@@ -416,7 +737,7 @@ class LD_Zibal_Checkout {
 
 		$amount_rial = LD_Zibal_Settings::price_to_rial( $price );
 
-		if ( $amount_rial <= LD_Zibal_API::MIN_AMOUNT_RIAL ) {
+		if ( $amount_rial < LD_Zibal_API::MIN_AMOUNT_RIAL ) {
 			$this->redirect_with_result( $product_url, 'error', 'amount_too_low' );
 		}
 
@@ -609,3 +930,5 @@ class LD_Zibal_Checkout {
 		return __( 'پرداخت انجام نشد. لطفاً دوباره تلاش کنید.', 'learndash-zibal-gateway' );
 	}
 }
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

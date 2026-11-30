@@ -207,7 +207,7 @@ class LD_Zibal_Callback {
 		$product_id   = (int) LD_Zibal_Payments::get_meta( $payment_id, 'product_id' );
 		$product_type = (string) LD_Zibal_Payments::get_meta( $payment_id, 'product_type' );
 
-		$enrolled = LD_Zibal_Enrollment::enroll_user( $user_id, $product_id, $product_type );
+		$enrolled = LD_Zibal_Enrollment::enroll_user( $user_id, $product_id, $product_type, $payment_id );
 		LD_Zibal_Payments::update_meta( $payment_id, 'enrolled', $enrolled ? 1 : 0 );
 
 		$note = __( 'Payment verified with Zibal.', 'learndash-zibal-gateway' );
@@ -308,3 +308,5 @@ class LD_Zibal_Callback {
 		exit;
 	}
 }
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

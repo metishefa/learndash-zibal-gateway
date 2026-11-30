@@ -179,7 +179,9 @@ class LD_Zibal_Enrollment {
 	 * @param string $product_type "course" or "group".
 	 * @return bool True when enrollment is confirmed afterwards.
 	 */
-	public static function enroll_user( $user_id, $product_id, $product_type ) {
+	public static function enroll_user( $user_id, $product_id, $product_type, $order_id = 0 ) {
+		$already_enrolled = self::user_is_enrolled( $user_id, $product_id, $product_type );
+		LD_Zibal_Compatibility::guard_dashboard_earnings();
 		if ( 'course' === $product_type && function_exists( 'ld_update_course_access' ) ) {
 			ld_update_course_access( (int) $user_id, (int) $product_id );
 		} elseif ( 'group' === $product_type && function_exists( 'ld_update_group_access' ) ) {
@@ -200,6 +202,9 @@ class LD_Zibal_Enrollment {
 				)
 			);
 		}
+		if ( $enrolled && ! $already_enrolled ) {
+			LD_Zibal_SMS::notify_new_enrollment( $user_id, $product_id, $product_type, $order_id );
+		}
 		return $enrolled;
 	}
 
@@ -215,6 +220,7 @@ class LD_Zibal_Enrollment {
 	 * @return bool True when the user is confirmed not enrolled afterwards.
 	 */
 	public static function unenroll_user( $user_id, $product_id, $product_type ) {
+		LD_Zibal_Compatibility::guard_dashboard_earnings();
 		if ( 'course' === $product_type && function_exists( 'ld_update_course_access' ) ) {
 			ld_update_course_access( (int) $user_id, (int) $product_id, true );
 		} elseif ( 'group' === $product_type && function_exists( 'ld_update_group_access' ) ) {
@@ -254,3 +260,5 @@ class LD_Zibal_Enrollment {
 		return number_format_i18n( (float) $price ) . ' ' . $label;
 	}
 }
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]

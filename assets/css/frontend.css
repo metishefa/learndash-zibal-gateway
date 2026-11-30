@@ -92,3 +92,133 @@
 	border-color: #dc3232;
 	color: #7a1f1f;
 }
+
+/* Guest account actions, shown beside the course prices. */
+.ld-zibal-auth-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65em;
+	align-items: center;
+}
+.ld-zibal-button--secondary {
+	background: transparent;
+	color: #c31120;
+	border: 1px solid currentColor;
+}
+.ld-zibal-button--secondary:hover,
+.ld-zibal-button--secondary:focus {
+	background: #fff0f1;
+	color: #a3101b;
+}
+/* Only the redundant LearnDash Closed status message is hidden by JS. */
+.ld-zibal-closed-status-hidden { display: none !important; }
+
+/* Guest course sidebar replaces default LearnDash sales/status UI. */
+.ld-enrollment .ld-zibal-tab-bar { display:block; width:100%; padding:1em; box-sizing:border-box; }
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-checkout { margin:0; }
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-button { text-align:center; }
+
+/* v1.6.1: guest-only replacement inside LearnDash Modern sales sidebar.
+ * The class is added only after JS has moved the complete Zibal panel.
+ * Never hide actual course lessons or tabs.
+ */
+.ld-enrollment.ld-zibal-enrollment-replaced > :not(.ld-zibal-tab-bar) {
+    display: none !important;
+}
+.ld-enrollment.ld-zibal-enrollment-replaced {
+    display: block !important;
+}
+.ld-enrollment.ld-zibal-enrollment-replaced > .ld-zibal-tab-bar {
+    display: block !important;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: clamp(16px, 3vw, 24px);
+    background: #fff;
+    border-radius: 12px;
+    direction: rtl;
+    text-align: right;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-checkout {
+    display: block !important;
+    width: 100%;
+    margin: 0 !important;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 18px;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-option-price {
+    margin-inline-start: auto;
+    font-weight: 750;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-note {
+    margin: 12px 0 16px;
+    line-height: 1.9;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px !important;
+    margin-top: 16px;
+    align-items: stretch;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:link,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:visited {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    border: 1px solid #c31120;
+    border-radius: 9px;
+    background: #e11d2e;
+    color: #fff;
+    text-decoration: none !important;
+    text-align: center;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    transition: background-color .18s ease, color .18s ease;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:link,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:visited {
+    color: #c31120;
+    background: #fff;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:hover,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button:focus-visible {
+    color: #fff;
+    background: #ae1220;
+}
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:hover,
+.ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions > a.ld-zibal-button--secondary:focus-visible {
+    background: #fff0f1;
+    color: #ae1220;
+}
+@media (max-width: 380px) {
+    .ld-enrollment .ld-zibal-tab-bar .ld-zibal-auth-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+[executed on device: HQ-5WST-0254 (3ec25c5b-e342-40ed-8edf-40408b651f49)]
